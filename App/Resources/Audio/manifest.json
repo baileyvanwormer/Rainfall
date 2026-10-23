@@ -1,0 +1,137 @@
+{
+  "tracks" : [
+    {
+      "artist" : "Kōdo",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/lofi-01.m4a",
+      "genre" : "lofi",
+      "id" : "lofi-01",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "776a3f38e113f5cddf8db8685bd7bc9f5a9ab148682a311b742e332937ea0481",
+      "title" : "Late Library"
+    },
+    {
+      "artist" : "Mori Tapes",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/lofi-02.m4a",
+      "genre" : "lofi",
+      "id" : "lofi-02",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "00757fa13a35e14e929c7a3017bc9c5145d612ebfdc14d1934028fe08b46eb75",
+      "title" : "Window Seat"
+    },
+    {
+      "artist" : "Kōdo",
+      "bundled" : false,
+      "duration" : 105,
+      "file" : "tracks\/lofi-03.m4a",
+      "genre" : "lofi",
+      "id" : "lofi-03",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "757825634dbcd97460efca883249530b8a903f0070af11b3eb4ecd50aec5ea56",
+      "title" : "Index Cards"
+    },
+    {
+      "artist" : "The Quiet Set",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/jazz-01.m4a",
+      "genre" : "jazz",
+      "id" : "jazz-01",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "bc8207e58fcc17121dc92919eaa853eee467dd6fafecec097f3ff7189e2f1cdc",
+      "title" : "Blue Hour Booth"
+    },
+    {
+      "artist" : "Ellis Brook Trio",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/jazz-02.m4a",
+      "genre" : "jazz",
+      "id" : "jazz-02",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "c48505a2ac357834effd09189f256e83fd8cf424765264687cad5d70c68b1b2a",
+      "title" : "Second Pour"
+    },
+    {
+      "artist" : "The Quiet Set",
+      "bundled" : false,
+      "duration" : 105,
+      "file" : "tracks\/jazz-03.m4a",
+      "genre" : "jazz",
+      "id" : "jazz-03",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "6d8fb428d441e4131f3a9dfa716882bc6370c3fede1fa79d9631a9bf3d96fbd4",
+      "title" : "Awning"
+    },
+    {
+      "artist" : "Hana Ito",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/piano-01.m4a",
+      "genre" : "piano",
+      "id" : "piano-01",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "9040fa86c306b446ee9488b4e93a9822e8dab9608a40e8a82fb5adbb67161d0e",
+      "title" : "Margins"
+    },
+    {
+      "artist" : "Owen Lark",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/piano-02.m4a",
+      "genre" : "piano",
+      "id" : "piano-02",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "f24ed05de0384eec436469f83d08aebadca27b4ab2541399cc32b35cc2922d31",
+      "title" : "Slow Ink"
+    },
+    {
+      "artist" : "Hana Ito",
+      "bundled" : false,
+      "duration" : 105,
+      "file" : "tracks\/piano-03.m4a",
+      "genre" : "piano",
+      "id" : "piano-03",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "35d7d4cb8de0b97b326955d7ec6cbdce19ee1d68023a9b44c9b01fb6d73aebd8",
+      "title" : "Reading Lamp"
+    },
+    {
+      "artist" : "Fieldnote",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/ambient-01.m4a",
+      "genre" : "ambient",
+      "id" : "ambient-01",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "39cbeec11cdef9448bd5e5f08a0e27e4ff19811843968ea236bb41af3780f86f",
+      "title" : "Low Cloud"
+    },
+    {
+      "artist" : "Nils Aune",
+      "bundled" : true,
+      "duration" : 105,
+      "file" : "tracks\/ambient-02.m4a",
+      "genre" : "ambient",
+      "id" : "ambient-02",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "1bcc0b49cc32943910ed05d579bf9d1389856f10661e5173fb54a1bc03a17359",
+      "title" : "Still Water"
+    },
+    {
+      "artist" : "Fieldnote",
+      "bundled" : false,
+      "duration" : 105,
+      "file" : "tracks\/ambient-03.m4a",
+      "genre" : "ambient",
+      "id" : "ambient-03",
+      "license" : "placeholder-synth-2026",
+      "sha256" : "baed6c90cfe410b3e44b817def0f722a3ec8d915871add9f79e48583b761e416",
+      "title" : "Fog Line"
+    }
+  ],
+  "version" : 1
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- RF-204: keep audio, timer transitions, and crossfades running while locked. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
+	<!-- RF-502 -->
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<!-- RF-206: CloudFront base URL for the remote manifest and tracks. Empty = bundled starter set only. -->
+	<key>RFContentBaseURL</key>
+	<string>$(RF_CONTENT_BASE_URL)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+</dict>
+</plist>
