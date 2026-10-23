@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- RF-1203: profile totals live in the App Group so widgets (Epic 11) can read them. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.baileyvanwormer.rainfall</string>
+	</array>
+	<!-- RF-504: only used when the user opts in to time-sensitive block-end alerts. -->
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
+</dict>
+</plist>
