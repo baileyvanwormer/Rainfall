@@ -5,8 +5,9 @@ import Observation
 /// Backed by UserDefaults in the App Group so storage can change later without touching the UI (RF-1203).
 @Observable
 final class ProfileStore {
-    static let defaultName = "Raindrop"
     static let nameLimit = 24
+    /// Earlier builds stored this when onboarding was skipped; it now means no name (RF-1204).
+    private static let legacySkippedName = "Raindrop"
 
     private enum Key {
         static let name = "profile.name"
@@ -17,33 +18,44 @@ final class ProfileStore {
 
     @ObservationIgnored private let defaults: UserDefaults
 
-    private(set) var name: String
+    /// Nil when the user skipped onboarding or cleared their name (RF-1204).
+    private(set) var name: String?
     private(set) var hasOnboarded: Bool
     private(set) var lifetimeFocusSeconds: TimeInterval
     private(set) var lifetimeRainfalls: Int
 
     init(defaults: UserDefaults = .rainfall) {
         self.defaults = defaults
-        name = defaults.string(forKey: Key.name) ?? Self.defaultName
+        let stored = defaults.string(forKey: Key.name)
+        if stored == Self.legacySkippedName {
+            defaults.removeObject(forKey: Key.name)
+            name = nil
+        } else {
+            name = stored.flatMap(Self.sanitized)
+        }
         hasOnboarded = defaults.bool(forKey: Key.hasOnboarded)
         lifetimeFocusSeconds = defaults.double(forKey: Key.focusSeconds)
         lifetimeRainfalls = defaults.integer(forKey: Key.rainfalls)
     }
 
-    /// RF-1201: 1 to 24 characters; blank falls back to "Raindrop".
-    static func sanitized(_ raw: String) -> String {
+    /// RF-1201 / RF-1204: 1 to 24 characters. Empty or whitespace-only means no name.
+    static func sanitized(_ raw: String) -> String? {
         let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? defaultName : String(trimmed.prefix(nameLimit))
+        return trimmed.isEmpty ? nil : String(trimmed.prefix(nameLimit))
     }
 
-    func setName(_ raw: String) {
-        name = Self.sanitized(raw)
-        defaults.set(name, forKey: Key.name)
+    func setName(_ raw: String?) {
+        name = raw.flatMap(Self.sanitized)
+        if let name {
+            defaults.set(name, forKey: Key.name)
+        } else {
+            defaults.removeObject(forKey: Key.name)
+        }
     }
 
-    /// RF-1201: onboarding never shows again once finished or skipped.
+    /// RF-1201: onboarding never shows again once finished or skipped. Skip stores no name.
     func finishOnboarding(name raw: String?) {
-        setName(raw ?? Self.defaultName)
+        setName(raw)
         hasOnboarded = true
         defaults.set(true, forKey: Key.hasOnboarded)
     }

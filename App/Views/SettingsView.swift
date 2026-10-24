@@ -13,17 +13,19 @@ struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $name)
+                    TextField("Name (optional)", text: $name)
                         .textContentType(.givenName)
                         .onChange(of: name) { _, newValue in
                             if newValue.count > ProfileStore.nameLimit { name = String(newValue.prefix(ProfileStore.nameLimit)) }
+                            // RF-1204: the greeting behind this sheet updates as you type or clear it.
+                            profile.setName(name)
                         }
                     LabeledContent("Studied", value: Format.duration(profile.lifetimeFocusSeconds))
                     LabeledContent("Rainfalls", value: "\(profile.lifetimeRainfalls)")
                 } header: {
                     Text("Profile")
                 } footer: {
-                    Text("Your name and totals stay on this iPhone. Deleting the app resets your profile.")
+                    Text("Leave the name blank to go without one. Your name and totals stay on this iPhone. Deleting the app resets your profile.")
                 }
 
                 Section {
@@ -65,10 +67,7 @@ struct SettingsView: View {
                 }
             }
         }
-        .onAppear { name = profile.name }
-        .onDisappear {
-            profile.setName(name)
-            model.settingsDidChange()
-        }
+        .onAppear { name = profile.name ?? "" }
+        .onDisappear { model.settingsDidChange() }
     }
 }

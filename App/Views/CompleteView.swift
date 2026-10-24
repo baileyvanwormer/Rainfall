@@ -37,7 +37,7 @@ struct CompleteView: View {
                     }
                     .frame(height: 44)
 
-                    Text("Nice work, \(model.profile.name)")
+                    Text(Greeting.complete(name: model.profile.name))
                         .font(.title2.weight(.light))
                         .padding(.top, 4)
 
