@@ -35,7 +35,7 @@ Debug launch arguments (Scheme ▸ Run ▸ Arguments):
 | `LiveActivity` | Widget extension: lock screen and Dynamic Island |
 | `Tests` | Engine, profile, shuffle, gauge, and render tests |
 | `infra`, `scripts` | CloudFront/S3 template, content upload, placeholder audio generator |
-| `design` | `AppIcon.svg`, the app icon source; run `scripts/render-app-icon.sh` after editing it |
+| `design` | `AppIcon.png` (or `.svg`), the app icon source; run `scripts/render-app-icon.sh` after changing it |
 
 ## How it works
 

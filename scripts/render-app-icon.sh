@@ -1,9 +1,14 @@
 #!/bin/zsh
-# Renders design/AppIcon.svg into the app icon (RF-1001).
-# Quick Look renders the SVG; RenderAppIcon.swift flattens it to an opaque 1024×1024 PNG.
+# Renders the app icon source in design/ (AppIcon.svg or AppIcon.png) into the asset catalog (RF-1001).
+# An SVG is rendered with Quick Look first; RenderAppIcon.swift flattens to an opaque 1024×1024 PNG.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-work=$(mktemp -d)
-qlmanage -t -s 1024 -o "$work" design/AppIcon.svg >/dev/null
-swift scripts/RenderAppIcon.swift "$work/AppIcon.svg.png" App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
-rm -rf "$work"
+out=App/Resources/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+if [[ -f design/AppIcon.svg ]]; then
+  work=$(mktemp -d)
+  qlmanage -t -s 1024 -o "$work" design/AppIcon.svg >/dev/null
+  swift scripts/RenderAppIcon.swift "$work/AppIcon.svg.png" "$out"
+  rm -rf "$work"
+else
+  swift scripts/RenderAppIcon.swift design/AppIcon.png "$out"
+fi
