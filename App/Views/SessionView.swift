@@ -14,9 +14,6 @@ struct SessionView: View {
     @State private var showMix = false
     @State private var showGaugeDetail = false
 
-    /// How long the latest Focus credit takes to pour into the gauge during Break (RF-406).
-    private let pourDuration: TimeInterval = 40
-
     var body: some View {
         if let session = model.session {
             TimelineView(.animation(minimumInterval: 1 / 60, paused: session.isPaused)) { _ in
@@ -64,7 +61,7 @@ struct SessionView: View {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    gauge(session: session, now: now, tint: text)
+                    gauge(session: session, moment: moment, tint: text)
                 }
                 .padding(.horizontal, 22)
                 .padding(.top, 8)
@@ -88,9 +85,10 @@ struct SessionView: View {
                         .minimumScaleFactor(0.6)
                         .accessibilityLabel("\(Format.spoken(remaining)) remaining in \(session.blockLabel)")
 
-                    Text(progressLine(session: session, now: now))
+                    // RF-406: the session line appears with the controls and fades out with them.
+                    Text(session.progressSummary(at: now))
                         .font(.footnote.monospacedDigit())
-                        .opacity(0.8)
+                        .opacity(controlsVisible ? 0.8 : 0)
                 }
                 .foregroundStyle(text.color)
                 .accessibilityElement(children: .combine)
@@ -116,16 +114,9 @@ struct SessionView: View {
 
     // MARK: Pieces
 
-    private func progressLine(session: ActiveSession, now: Date) -> String {
-        if let total = session.plan.totalLoops, let left = session.sessionRemaining(at: now) {
-            return "Loop \(session.loop) of \(total) · \(Format.duration(left)) left"
-        }
-        let focused = session.focusSeconds + (session.kind == .focus ? session.elapsed(at: now) : 0)
-        return "Loop \(session.loop) · \(Format.duration(focused)) focused"
-    }
-
-    private func gauge(session: ActiveSession, now: Date, tint: RGB) -> some View {
-        let focus = session.gaugeFocusSeconds(at: now, pourDuration: pourDuration)
+    /// RF-406: shown only during Break; focus progress during Focus is the sun-to-moon arc.
+    private func gauge(session: ActiveSession, moment: SceneMoment, tint: RGB) -> some View {
+        let focus = moment.gaugeFocus
         let scale = GaugeScale(focusSeconds: focus, plannedFocus: session.plan.plannedFocusSeconds)
         return ZStack(alignment: .topTrailing) {
             RainGauge(level: scale.level, ticks: scale.ticks, tint: tint)
@@ -139,8 +130,11 @@ struct SessionView: View {
                 .accessibilityLabel("Rain gauge")
                 .accessibilityValue("\(Format.duration(focus)) focused, \(session.loopsCompleted) loops completed")
                 .accessibilityAddTraits(.isButton)
+                .opacity(moment.gauge)
+                .allowsHitTesting(moment.gauge > 0.5)
+                .accessibilityHidden(moment.gauge < 0.5)
 
-            if showGaugeDetail {
+            if showGaugeDetail && moment.gauge > 0.5 {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(Format.duration(focus) + " focused")
                     Text("\(session.loopsCompleted) \(session.loopsCompleted == 1 ? "loop" : "loops") completed")

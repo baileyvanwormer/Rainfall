@@ -13,6 +13,10 @@ struct RainfallActivityAttributes: ActivityAttributes {
         var loop: Int
         /// Nil for a Free-range session.
         var totalLoops: Int?
+        /// When the whole session ends; nil for Free-range or while paused (RF-406).
+        var sessionEnd: Date?
+        /// Time left in the whole session while paused.
+        var pausedSessionRemaining: TimeInterval?
 
         var loopText: String {
             if let totalLoops { return "Loop \(loop) of \(totalLoops)" }

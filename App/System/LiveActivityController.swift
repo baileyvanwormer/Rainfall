@@ -50,7 +50,9 @@ final class LiveActivityController {
             blockEnd: session.blockEndsAt,
             pausedRemaining: session.isPaused ? session.remaining(at: now) : nil,
             loop: session.loop,
-            totalLoops: session.plan.totalLoops
+            totalLoops: session.plan.totalLoops,
+            sessionEnd: session.isPaused ? nil : session.estimatedEnd(at: now),
+            pausedSessionRemaining: session.isPaused ? session.sessionRemaining(at: now) : nil
         )
         let stale = session.isPaused ? nil : session.blockEndsAt.addingTimeInterval(AudioEngine.crossfadeDuration + 60)
         return ActivityContent(state: state, staleDate: stale)

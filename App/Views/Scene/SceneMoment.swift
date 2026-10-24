@@ -14,6 +14,18 @@ struct SceneMoment {
     var rain: Double
     /// A continuous clock for rain motion that never jumps between blocks and stops when paused.
     var rainTime: TimeInterval
+    /// RF-406: the rain gauge shows only while it rains. 0 hidden, 1 fully shown.
+    var gauge: Double = 0
+    /// Focus time the gauge shows: earlier loops, plus the block just finished as it pours in.
+    var gaugeFocus: TimeInterval = 0
+
+    /// RF-406 timing. The gauge fades in with the bell at Break start, fills in time with the
+    /// rain fading in, and fades out as the rain clears at the next dawn.
+    enum Gauge {
+        static let fadeIn: TimeInterval = 1
+        static let fadeOut: TimeInterval = 1
+        static let pour = AudioEngine.crossfadeDuration
+    }
 
     /// Sun turns into the moon over the second half of the arc.
     var moonness: Double { smoothstep(0.5, 1, arc) }
@@ -40,7 +52,9 @@ struct SceneMoment {
                 celestialOpacity: dawn,
                 starOpacity: max(smoothstep(0.78, 1, arc), 1 - dawn) * 0.9,
                 rain: 1 - dawn,
-                rainTime: rainTime
+                rainTime: rainTime,
+                gauge: session.blockIndex == 0 ? 0 : 1 - smoothstep(elapsed / Gauge.fadeOut),
+                gaugeFocus: session.focusSeconds
             )
         case .rest:
             let rain = smoothstep(elapsed / fade)
@@ -50,7 +64,11 @@ struct SceneMoment {
                 celestialOpacity: 1 - 0.55 * rain,
                 starOpacity: 0.9 - 0.6 * rain,
                 rain: rain,
-                rainTime: rainTime
+                rainTime: rainTime,
+                gauge: smoothstep(elapsed / Gauge.fadeIn),
+                // Reduce Motion: no fill animation; the gauge crossfades in at its new level.
+                gaugeFocus: reduceMotion ? session.focusSeconds
+                    : session.gaugeFocusSeconds(at: now, pourDuration: Gauge.pour)
             )
         }
     }
