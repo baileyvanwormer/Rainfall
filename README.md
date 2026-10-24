@@ -34,7 +34,8 @@ Debug launch arguments (Scheme ▸ Run ▸ Arguments):
 | `Shared` | Color tokens and the Live Activity model, used by the app and the extension |
 | `LiveActivity` | Widget extension: lock screen and Dynamic Island |
 | `Tests` | Engine, profile, shuffle, gauge, and render tests |
-| `infra`, `scripts` | CloudFront/S3 template, content upload, audio and icon generators |
+| `infra`, `scripts` | CloudFront/S3 template, content upload, placeholder audio generator |
+| `design` | `AppIcon.png` (or `.svg`), the app icon source; run `scripts/render-app-icon.sh` after changing it |
 
 ## How it works
 
