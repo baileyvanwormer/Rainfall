@@ -84,6 +84,15 @@ struct ActiveSession: Codable, Equatable, Identifiable {
         return remaining(at: now) + later
     }
 
+    /// e.g. "Loop 2 of 4 · 1 hr 40 min left", or "Loop 3 · 2 hr 10 min focused" for Free-range (RF-303).
+    func progressSummary(at now: Date) -> String {
+        if let total = plan.totalLoops, let left = sessionRemaining(at: now) {
+            return "Loop \(loop) of \(total) · \(Format.duration(left)) left"
+        }
+        let focused = focusSeconds + (kind == .focus ? elapsed(at: now) : 0)
+        return "Loop \(loop) · \(Format.duration(focused)) focused"
+    }
+
     func estimatedEnd(at now: Date) -> Date? {
         sessionRemaining(at: now).map { now.addingTimeInterval($0) }
     }

@@ -38,6 +38,9 @@ struct RainfallLiveActivity: Widget {
                             .font(.system(size: 40, weight: .ultraLight, design: .rounded))
                             .foregroundStyle(Palette.cloud.color)
                         BlockProgress(state: state)
+                        SessionProgress(state: state)
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(Palette.cloud.color.opacity(0.7))
                     }
                     .padding(.horizontal, 4)
                 }
@@ -83,7 +86,7 @@ private struct LockScreenView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(accent(state).color)
                 Spacer()
-                Text(state.loopText)
+                SessionProgress(state: state)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(Palette.cloud.color.opacity(0.7))
             }
@@ -96,6 +99,27 @@ private struct LockScreenView: View {
                 .foregroundStyle(Palette.cloud.color.opacity(0.7))
         }
         .padding(18)
+    }
+}
+
+/// RF-406: loop and time left in the whole session, e.g. "Loop 2 of 4 · 1:40:12 left".
+/// Counts down on its own via the system timer view; frozen while paused.
+private struct SessionProgress: View {
+    var state: RainfallActivityAttributes.ContentState
+
+    var body: some View {
+        HStack(spacing: 4) {
+            Text(state.loopText)
+            if let paused = state.pausedSessionRemaining {
+                Text("· \(Duration.seconds(paused).formatted(.time(pattern: .hourMinuteSecond))) left")
+            } else if let end = state.sessionEnd, end > state.blockStart {
+                Text("·")
+                Text(timerInterval: state.blockStart...end, countsDown: true)
+                    .frame(maxWidth: 64)
+                Text("left")
+            }
+        }
+        .lineLimit(1)
     }
 }
 

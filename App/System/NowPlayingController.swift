@@ -43,7 +43,8 @@ final class NowPlayingController {
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: isFocus ? (track?.title ?? "Focus") : "Rain",
             MPMediaItemPropertyArtist: isFocus ? "\(track?.artist ?? "Rainfall") · Focus" : "Rainfall · \(session.blockLabel)",
-            MPMediaItemPropertyAlbumTitle: session.plan.totalLoops.map { "Loop \(session.loop) of \($0)" } ?? "Loop \(session.loop)",
+            // RF-406: session progress on the lock screen, e.g. "Loop 2 of 4 · 1 hr 40 min left".
+            MPMediaItemPropertyAlbumTitle: session.progressSummary(at: now),
             MPMediaItemPropertyPlaybackDuration: session.blockDuration,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: session.elapsed(at: now),
             MPNowPlayingInfoPropertyPlaybackRate: session.isPaused ? 0.0 : 1.0,

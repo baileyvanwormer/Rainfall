@@ -28,6 +28,7 @@ final class AppModel {
     @ObservationIgnored private let liveActivity = LiveActivityController()
     @ObservationIgnored private var ticker: Timer?
     @ObservationIgnored private var resumeAfterInterruption = false
+    @ObservationIgnored private var lastProgressSummary = ""
     /// DEBUG demo runs skip notifications and the Live Activity, whose permission prompts simctl cannot answer.
     @ObservationIgnored private var quietDemo = false
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -212,10 +213,21 @@ final class AppModel {
     private func tick() {
         guard var session, !session.isComplete else { return }
         let events = session.advance(to: now)
-        guard !events.isEmpty else { return }
+        guard !events.isEmpty else {
+            refreshLockScreenProgress(session)
+            return
+        }
         self.session = session
         handle(events, live: true)
         persist()
+    }
+
+    /// RF-406: keeps "… min left" on the lock screen current between block changes.
+    private func refreshLockScreenProgress(_ session: ActiveSession) {
+        let summary = session.progressSummary(at: now)
+        guard summary != lastProgressSummary else { return }
+        lastProgressSummary = summary
+        nowPlaying.update(session: session, track: currentTrack, now: now)
     }
 
     /// - Parameter live: false when catching up after a gap (restore), so no crossfades or haptics fire for the past.
