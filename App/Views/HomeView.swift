@@ -69,9 +69,15 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Rainfall")
                     .font(.system(.largeTitle, design: .rounded).weight(.light))
-                Text(greeting)
-                    .font(.subheadline)
-                    .foregroundStyle(ink.color.opacity(0.65))
+                // RF-1204: re-checked every minute so a new time period crossfades in.
+                TimelineView(.everyMinute) { context in
+                    let greeting = Greeting.home(at: context.date, name: model.profile.name)
+                    Text(greeting)
+                        .font(.subheadline)
+                        .foregroundStyle(ink.color.opacity(0.65))
+                        .contentTransition(.opacity)
+                        .animation(Motion.standard, value: greeting)
+                }
             }
             Spacer()
             Button {
@@ -84,12 +90,6 @@ struct HomeView: View {
             .accessibilityLabel("Profile and settings")
         }
         .padding(.top, 8)
-    }
-
-    private var greeting: String {
-        let hour = Calendar.current.component(.hour, from: Date())
-        let part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
-        return "\(part), \(model.profile.name)"
     }
 
     private var startBar: some View {

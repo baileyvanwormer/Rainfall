@@ -54,7 +54,7 @@ struct OnboardingView: View {
                 .foregroundStyle(ink.color.opacity(0.7))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .padding(.top, 8)
-                .accessibilityHint("Uses the name Raindrop")
+                .accessibilityHint("Continues without a name")
             }
             .foregroundStyle(ink.color)
             .padding(.horizontal, 24)

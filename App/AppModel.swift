@@ -58,10 +58,11 @@ final class AppModel {
 
     #if DEBUG
     /// `-RFDemo home` skips onboarding; `-RFDemo session` also starts a session.
+    /// `-RFDemo home-anon` skips it without a name.
     /// Pair with `-RFSecondsPerMinute 1` to watch a whole loop in a minute.
     private func applyDemoLaunchArgument() {
         guard let demo = UserDefaults.standard.string(forKey: "RFDemo"), session == nil else { return }
-        if !profile.hasOnboarded { profile.finishOnboarding(name: "Bailey") }
+        if !profile.hasOnboarded { profile.finishOnboarding(name: demo == "home-anon" ? nil : "Bailey") }
         screen = .home
         // Skips the permission prompt, which simctl can't answer.
         if demo == "session" {

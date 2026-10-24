@@ -187,9 +187,30 @@ final class ActiveSessionTests: XCTestCase {
 
 final class ProfileTests: XCTestCase {
     func testNameRules() {
-        XCTAssertEqual(ProfileStore.sanitized("   "), "Raindrop")
+        XCTAssertNil(ProfileStore.sanitized("   "))
+        XCTAssertNil(ProfileStore.sanitized(""))
         XCTAssertEqual(ProfileStore.sanitized(" Bailey "), "Bailey")
-        XCTAssertEqual(ProfileStore.sanitized(String(repeating: "a", count: 40)).count, 24)
+        XCTAssertEqual(ProfileStore.sanitized(String(repeating: "a", count: 40))?.count, 24)
+    }
+
+    // RF-1204: Skip stores no name, and clearing a name removes it.
+    func testSkipAndClearMeanNoName() {
+        let defaults = UserDefaults(suiteName: "test.\(UUID())")!
+        let profile = ProfileStore(defaults: defaults)
+        profile.finishOnboarding(name: nil)
+        XCTAssertNil(profile.name)
+        profile.setName("Bailey")
+        XCTAssertEqual(ProfileStore(defaults: defaults).name, "Bailey")
+        profile.setName("  ")
+        XCTAssertNil(profile.name)
+        XCTAssertNil(ProfileStore(defaults: defaults).name)
+    }
+
+    func testLegacySkippedNameBecomesNoName() {
+        let defaults = UserDefaults(suiteName: "test.\(UUID())")!
+        defaults.set("Raindrop", forKey: "profile.name")
+        XCTAssertNil(ProfileStore(defaults: defaults).name)
+        XCTAssertNil(defaults.string(forKey: "profile.name"))
     }
 
     func testTotalsPersist() {
