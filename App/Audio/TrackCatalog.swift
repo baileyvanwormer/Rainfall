@@ -2,21 +2,16 @@ import CryptoKit
 import Foundation
 
 /// One entry in the track manifest (RF-206).
+/// v1 doesn't show track titles or artists; those come back with credits in a later version.
 struct Track: Codable, Hashable, Identifiable {
     var id: String
-    var title: String
-    var artist: String
     var genre: Genre
     var duration: TimeInterval
     /// Path relative to the content base URL, e.g. "tracks/lofi-03.m4a".
     var file: String
     var sha256: String
-    var license: String
-    /// Part of the starter set shipped in the app bundle.
+    /// Part of the set shipped in the app bundle.
     var bundled: Bool
-
-    /// e.g. "Late Library · Kōdo" (RF-402)
-    var credit: String { "\(title) · \(artist)" }
 }
 
 struct TrackManifest: Codable {

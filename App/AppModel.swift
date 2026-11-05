@@ -16,7 +16,6 @@ final class AppModel {
 
     private(set) var screen: Screen
     private(set) var session: ActiveSession?
-    private(set) var currentTrack: Track?
 
     @ObservationIgnored let clock = SessionClock()
     @ObservationIgnored private let store = SessionStore()
@@ -228,7 +227,7 @@ final class AppModel {
         let summary = session.progressSummary(at: now)
         guard summary != lastProgressSummary else { return }
         lastProgressSummary = summary
-        nowPlaying.update(session: session, track: currentTrack, now: now)
+        nowPlaying.update(session: session, now: now)
     }
 
     /// - Parameter live: false when catching up after a gap (restore), so no crossfades or haptics fire for the past.
@@ -269,7 +268,6 @@ final class AppModel {
         notifications.cancelAll()
         liveActivity.end()
         nowPlaying.clear()
-        currentTrack = nil
         Haptics.gentle()
         UIApplication.shared.isIdleTimerDisabled = false
         transition(to: .complete)
@@ -312,7 +310,7 @@ final class AppModel {
 
     private func syncSystem() {
         guard let session, !session.isComplete else { return }
-        nowPlaying.update(session: session, track: currentTrack, now: now)
+        nowPlaying.update(session: session, now: now)
         if !quietDemo { liveActivity.update(session, now: now) }
     }
 
@@ -375,11 +373,6 @@ final class AppModel {
 }
 
 extension AppModel: AudioEngineDelegate {
-    func audioEngine(_ engine: AudioEngine, didStartTrack track: Track) {
-        withAnimation(Motion.standard) { currentTrack = track }
-        if let session { nowPlaying.update(session: session, track: track, now: now) }
-    }
-
     func audioEngineInterruptionBegan(_ engine: AudioEngine) {
         guard let session, !session.isPaused, !session.isComplete else { return }
         resumeAfterInterruption = true

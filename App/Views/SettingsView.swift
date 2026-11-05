@@ -53,9 +53,6 @@ struct SettingsView: View {
 
                 Section("About") {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
-                    Text("Placeholder tracks are synthesized for development and will be replaced by licensed music.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
             }
             .tint(Palette.rainBlue.color)

@@ -2,7 +2,6 @@ import AVFoundation
 
 @MainActor
 protocol AudioEngineDelegate: AnyObject {
-    func audioEngine(_ engine: AudioEngine, didStartTrack track: Track)
     func audioEngineInterruptionBegan(_ engine: AudioEngine)
     func audioEngineInterruptionEnded(_ engine: AudioEngine, shouldResume: Bool)
     func audioEngineOutputLost(_ engine: AudioEngine)
@@ -25,7 +24,6 @@ final class AudioEngine {
     enum Bed { case music, rain }
 
     weak var delegate: AudioEngineDelegate?
-    private(set) var currentTrack: Track?
     private(set) var activeBed: Bed?
     private(set) var isPlaying = false
 
@@ -190,7 +188,6 @@ final class AudioEngine {
             self.rain.stop()
             self.bell.stop()
             self.engine.stop()
-            self.currentTrack = nil
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
@@ -240,7 +237,6 @@ final class AudioEngine {
                   file.processingFormat.channelCount == format.channelCount else { continue }
             let generation = musicGeneration
             scheduled.append(track)
-            if scheduled.count == 1 { setCurrent(track) }
             music.scheduleFile(file, at: nil, completionCallbackType: .dataPlayedBack) { [weak self] _ in
                 DispatchQueue.main.async {
                     MainActor.assumeIsolated { self?.trackFinished(generation: generation) }
@@ -253,13 +249,7 @@ final class AudioEngine {
     private func trackFinished(generation: Int) {
         guard generation == musicGeneration, !scheduled.isEmpty else { return }
         scheduled.removeFirst()
-        if let next = scheduled.first { setCurrent(next) }
         scheduleNextTrack()
-    }
-
-    private func setCurrent(_ track: Track) {
-        currentTrack = track
-        delegate?.audioEngine(self, didStartTrack: track)
     }
 
     /// RF-202: one buffer looped sample-accurately, so there's no audible loop point.

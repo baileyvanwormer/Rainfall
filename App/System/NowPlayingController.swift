@@ -38,11 +38,12 @@ final class NowPlayingController {
         commands.skipBackwardCommand.isEnabled = false
     }
 
-    func update(session: ActiveSession, track: Track?, now: Date) {
+    func update(session: ActiveSession, now: Date) {
         let isFocus = session.kind == .focus
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: isFocus ? (track?.title ?? "Focus") : "Rain",
-            MPMediaItemPropertyArtist: isFocus ? "\(track?.artist ?? "Rainfall") · Focus" : "Rainfall · \(session.blockLabel)",
+            // v1 has no track credits: the lock screen names the block and genre instead.
+            MPMediaItemPropertyTitle: isFocus ? "Focus" : session.blockLabel,
+            MPMediaItemPropertyArtist: isFocus ? "Rainfall · \(session.genre.displayName)" : "Rainfall · Rain",
             // RF-406: session progress on the lock screen, e.g. "Loop 2 of 4 · 1 hr 40 min left".
             MPMediaItemPropertyAlbumTitle: session.progressSummary(at: now),
             MPMediaItemPropertyPlaybackDuration: session.blockDuration,
