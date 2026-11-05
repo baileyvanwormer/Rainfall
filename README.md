@@ -34,7 +34,7 @@ Debug launch arguments (Scheme ▸ Run ▸ Arguments):
 | `Shared` | Color tokens and the Live Activity model, used by the app and the extension |
 | `LiveActivity` | Widget extension: lock screen and Dynamic Island |
 | `Tests` | Engine, profile, shuffle, gauge, and render tests |
-| `infra`, `scripts` | CloudFront/S3 template, content upload, placeholder audio generator |
+| `infra`, `scripts` | CloudFront/S3 template, content upload, music import, rain and bell generator |
 | `design` | `AppIcon.png` (or `.svg`), the app icon source; run `scripts/render-app-icon.sh` after changing it |
 
 ## How it works
@@ -43,9 +43,23 @@ Debug launch arguments (Scheme ▸ Run ▸ Arguments):
 - **Audio (Epic 2).** Music and rain are separate player nodes, each on its own mixer, so they overlap during the 6-second equal-power crossfade (`AudioEngine.crossfadeDuration`). The two mixers carry the volume sliders. Tracks are scheduled two ahead for gapless playback. The rain loop is a single buffer looped sample-accurately. The bell rings 1.1 s before the crossfade.
 - **Scene (RF-403).** `SceneMoment` is computed from engine timestamps each frame and drawn with Canvas + TimelineView. Text color blends between Deep Night and Cloud by background luminance. A radial scrim adds just enough contrast to keep WCAG AA through mid-tones.
 
+## Music
+
+v1 bundles 18 tracks: 5 lofi, 5 chill jazz, 4 piano, and 4 ambient. Track titles and artists aren't shown in v1.
+
+To replace or add music, put files named by genre and number (`Lofi1.mp3`, `Jazz3.m4a`, …) in one folder and run:
+
+```bash
+python3 -I scripts/import_music.py ~/Downloads
+```
+
+The script replaces the bundled music and rewrites `manifest.json`. Each file is loudness-matched to −18 LUFS, given a 1 s fade-in and 2 s fade-out, resampled to 44.1 kHz stereo (the audio engine's format), and encoded as 192 kbps AAC.
+
+The rain loop and bell are synthesized; regenerate them with `scripts/generate-audio.sh`.
+
 ## Content delivery (RF-206)
 
-The app ships a starter set (rain, bell, 2 tracks per genre). The third track per genre lives in `content/` for S3. Nothing is deployed yet; when you're ready:
+Not used in v1: everything ships in the app. To serve extra tracks from S3 later, put them and a manifest in `content/`, then:
 
 ```bash
 aws cloudformation deploy --stack-name rainfall-content --template-file infra/content-delivery.yaml
@@ -56,8 +70,6 @@ scripts/upload-content.sh rainfall-content
 ```
 
 Then set the `RF_CONTENT_BASE_URL` build setting to the printed URL. With it empty, the app uses bundled and cached tracks only.
-
-Regenerate the placeholder audio with `scripts/generate-audio.sh`. Every track is synthesized, so swap in licensed files (RF-601) using the same manifest fields.
 
 ## Decisions made while building
 
@@ -70,4 +82,4 @@ These were open in the spec. Each is easy to change.
 - **The long break is 3× the normal break, after every 4th loop, never the last.** It stays off by default. With it on, the session runs past the exact hour, and the setup line shows the real end time.
 - **The gauge fills to planned Focus time.** A full session reads as full. Free-range rescales smoothly once the level passes 80%.
 - The active session is stored as JSON in the App Group's UserDefaults. SwiftData waits for session history (RF-701).
-- Track-to-track fades are baked into the placeholder files. Real tracks may need an explicit crossfade between songs to meet RF-408.
+- Track changes fade because the import script adds a 1 s fade-in and 2 s fade-out to every song (RF-408); there's no overlapping crossfade between songs.

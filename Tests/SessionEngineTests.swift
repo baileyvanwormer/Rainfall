@@ -226,8 +226,7 @@ final class ProfileTests: XCTestCase {
 
 final class ShuffleQueueTests: XCTestCase {
     private func track(_ id: String) -> Track {
-        Track(id: id, title: id, artist: "A", genre: .lofi, duration: 100, file: "tracks/\(id).m4a",
-              sha256: "", license: "test", bundled: true)
+        Track(id: id, genre: .lofi, duration: 100, file: "tracks/\(id).m4a", sha256: "", bundled: true)
     }
 
     // RF-201: loops the catalog without the same track twice in a row.

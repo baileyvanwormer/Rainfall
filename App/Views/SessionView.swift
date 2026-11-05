@@ -98,11 +98,7 @@ struct SessionView: View {
                 controls(session: session, tint: palette.groundText)
                     .opacity(controlsVisible ? 1 : 0)
                     .allowsHitTesting(controlsVisible)
-                    .padding(.bottom, 28)
-
-                credit(session: session)
-                    .foregroundStyle(palette.groundText.color.opacity(0.7))
-                    .padding(.bottom, 10)
+                    .padding(.bottom, 40)
             }
             .padding(.horizontal, 20)
 
@@ -194,18 +190,6 @@ struct SessionView: View {
             .buttonStyle(GlassCircleButtonStyle(tint: tint, size: 52))
             .accessibilityLabel("End session")
         }
-    }
-
-    /// RF-402: small credit that stays visible when controls fade.
-    private func credit(session: ActiveSession) -> some View {
-        let line = session.kind == .focus ? (model.currentTrack?.credit ?? " ") : "Rain · Break"
-        return Text(line)
-            .font(.caption)
-            .lineLimit(1)
-            .id(line)
-            .transition(.opacity)
-            .animation(Motion.standard, value: line)
-            .accessibilityLabel(session.kind == .focus ? "Now playing \(line)" : "Rain")
     }
 
     private func revealControls() {
